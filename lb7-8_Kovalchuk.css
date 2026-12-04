@@ -1,7 +1,15 @@
-/* Лабораторна робота 7-8. Компонування. «Тортики & Тістечка»
-   Підхід mobile first: базові стилі - для телефону (375-730px),
-   далі медіазапити для планшета (730-1200px) і десктопа (від 1200px).
-   Без JS, макет на grid і flex. */
+:root {
+  --bg: #fbf5ef;
+  --ink: #2f211c;
+  --mut: #8a7a72;
+  --line: #eee2d8;
+  --chip: #f5ebe2;
+  --acc: #e5475c;
+  --soft: #fde8eb;
+  --r: 16px;
+  --sh: 0 8px 24px -12px #2f211c40;
+  --serif: "Playfair Display", Georgia, serif;
+}
 
 * {
   box-sizing: border-box;
@@ -9,12 +17,23 @@
 
 body {
   margin: 0;
-  font-family: "Segoe UI", Arial, sans-serif;
-  color: #1e2b3c;
-  background-color: #fff;
+  font-family: Manrope, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
 }
 
-/* ---------- загальна сітка сторінки (мобільна версія) ---------- */
+p,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+.filter-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
 
 .page {
   display: grid;
@@ -25,14 +44,8 @@ body {
     "cards"
     "footer";
   gap: 16px;
-  min-width: 375px;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 16px 24px;
-}
-
-.header {
-  grid-area: header;
+  padding: 16px;
+  min-height: 100vh;
 }
 
 .sidebar {
@@ -47,352 +60,634 @@ body {
   grid-area: footer;
 }
 
-/* ---------- заголовок ---------- */
-
 .logo {
-  margin: 10px 0 0;
-  font-size: min(9vw, 60px);
-  font-weight: normal;
-  text-align: center;
-  white-space: nowrap;
+  font: 600 clamp(32px, 6vw, 56px)/1.05 var(--serif);
 }
 
 .logo-amp {
-  font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
-  font-weight: bold;
-  color: #e5475c;
+  color: var(--acc);
 }
 
-/* ---------- фільтр ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+}
 
-.filter-input {
-  position: absolute;
-  opacity: 0;
+.panel-head,
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-title {
+  font: 600 22px var(--serif);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-title {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+
+.calories-value {
+  font-weight: 700;
+}
+
+button {
+  font:
+    600 14px Manrope,
+    "Segoe UI",
+    sans-serif;
+  border: 0;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-reset {
+  padding: 6px 14px;
+  color: var(--acc);
+  background: var(--soft);
+}
+
+.btn-reset:hover,
+.btn-empty-reset:hover {
+  color: #fff;
+  background: var(--acc);
+}
+
+.filter-all:checked
+  ~ .cal-min-0:checked
+  ~ .cal-max-700:checked
+  ~ .page
+  .btn-reset {
+  opacity: 0.35;
   pointer-events: none;
 }
 
-/* блок калорій тільки на десктопі */
-.calories {
-  display: none;
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-/* на телефоні 2 колонки, кнопки йдуть зверху вниз */
-.filters {
-  display: grid;
-  grid-template-rows: repeat(3, auto);
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: 12px 18px;
+.filter-btn,
+.cal-btn {
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: 0.2s;
 }
 
 .filter-btn {
-  display: block;
-  padding: 10px 6px;
-  font-size: min(4.8vw, 22px);
-  text-align: center;
-  white-space: nowrap;
-  cursor: pointer;
-  background-color: #e9ecef;
-  border: 1px solid #d3d8dd;
-  border-radius: 4px;
-  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  background: var(--chip);
+  border-radius: 99px;
 }
 
 .filter-btn:hover {
-  background-color: #dde2e6;
+  background: #efdfd2;
 }
 
-/* активна кнопка темніша */
-.filter-pyrih:checked ~ .page .btn-pyrih,
-.filter-rulet:checked ~ .page .btn-rulet,
-.filter-syrnyky:checked ~ .page .btn-syrnyky,
-.filter-tistechko:checked ~ .page .btn-tistechko,
-.filter-tort:checked ~ .page .btn-tort {
+.chip-count {
+  min-width: 22px;
+  padding: 1px 6px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--mut);
+  background: #fffc;
+  border-radius: 99px;
+}
+
+:is(
+  .filter-all:checked ~ .page .btn-all,
+  .filter-pyrih:checked ~ .page .btn-pyrih,
+  .filter-rulet:checked ~ .page .btn-rulet,
+  .filter-syrnyky:checked ~ .page .btn-syrnyky,
+  .filter-tistechko:checked ~ .page .btn-tistechko,
+  .filter-tort:checked ~ .page .btn-tort
+) {
   color: #fff;
-  background-color: #1e2b3c;
-  border-color: #1e2b3c;
+  background: var(--ink);
 }
 
-/* показ при фокусі з клавіатури */
-.filter-input:focus-visible ~ .page .filters {
-  outline: 2px dashed #e5475c;
-  outline-offset: 4px;
+:is(
+    .filter-all:checked ~ .page .btn-all,
+    .filter-pyrih:checked ~ .page .btn-pyrih,
+    .filter-rulet:checked ~ .page .btn-rulet,
+    .filter-syrnyky:checked ~ .page .btn-syrnyky,
+    .filter-tistechko:checked ~ .page .btn-tistechko,
+    .filter-tort:checked ~ .page .btn-tort
+  )
+  .chip-count {
+  color: #fff;
+  background: var(--acc);
 }
 
-/* робочий фільтр: ховаємо всі картки, крім обраного виду */
+.filter-input:focus-visible ~ .page .sidebar {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+}
+
+.cal-from::after {
+  content: "0";
+}
+
+.cal-to::after {
+  content: "700";
+}
+
+.cal-min-300:checked ~ .page .cal-from::after {
+  content: "300";
+}
+
+.cal-min-400:checked ~ .page .cal-from::after {
+  content: "400";
+}
+
+.cal-min-500:checked ~ .page .cal-from::after {
+  content: "500";
+}
+
+.cal-max-300:checked ~ .page .cal-to::after {
+  content: "300";
+}
+
+.cal-max-400:checked ~ .page .cal-to::after {
+  content: "400";
+}
+
+.cal-max-500:checked ~ .page .cal-to::after {
+  content: "500";
+}
+
+.range {
+  --from: 0%;
+  --to: 100%;
+  position: relative;
+  height: 16px;
+  margin: 0 8px;
+}
+
+.range > * {
+  position: absolute;
+  transition: 0.3s;
+}
+
+.range-line,
+.range-fill {
+  top: 6px;
+  height: 4px;
+  border-radius: 4px;
+}
+
+.range-line {
+  inset-inline: 0;
+  background: var(--chip);
+}
+
+.range-fill {
+  left: var(--from);
+  width: max(0%, calc(var(--to) - var(--from)));
+  background: var(--acc);
+}
+
+.range-thumb {
+  top: 0;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  background: #fff;
+  border: 3px solid var(--acc);
+  border-radius: 50%;
+}
+
+.range-thumb-min {
+  left: var(--from);
+}
+
+.range-thumb-max {
+  left: var(--to);
+}
+
+.cal-min-300:checked ~ .page .range {
+  --from: 25%;
+}
+
+.cal-min-400:checked ~ .page .range {
+  --from: 50%;
+}
+
+.cal-min-500:checked ~ .page .range {
+  --from: 75%;
+}
+
+.cal-max-300:checked ~ .page .range {
+  --to: 25%;
+}
+
+.cal-max-400:checked ~ .page .range {
+  --to: 50%;
+}
+
+.cal-max-500:checked ~ .page .range {
+  --to: 75%;
+}
+
+.cal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal-row-label {
+  width: 24px;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.segmented {
+  display: flex;
+  flex: 1;
+  padding: 3px;
+  background: var(--chip);
+  border-radius: 10px;
+}
+
+.cal-btn {
+  flex: 1;
+  padding: 6px 0;
+  font-size: 14px;
+  text-align: center;
+  border-radius: 8px;
+}
+
+.cal-btn:hover {
+  background: #fff9;
+}
+
+:is(
+  .cal-min-0:checked ~ .page .btn-min-0,
+  .cal-min-300:checked ~ .page .btn-min-300,
+  .cal-min-400:checked ~ .page .btn-min-400,
+  .cal-min-500:checked ~ .page .btn-min-500,
+  .cal-max-300:checked ~ .page .btn-max-300,
+  .cal-max-400:checked ~ .page .btn-max-400,
+  .cal-max-500:checked ~ .page .btn-max-500,
+  .cal-max-700:checked ~ .page .btn-max-700
+) {
+  color: var(--acc);
+  background: #fff;
+  box-shadow: 0 1px 4px #2f211c26;
+}
+
+:is(
+  .cal-min-300:checked ~ .page .btn-max-300,
+  .cal-min-400:checked ~ .page :is(.btn-max-300, .btn-max-400),
+  .cal-min-500:checked ~ .page :is(.btn-max-300, .btn-max-400, .btn-max-500),
+  .cal-max-300:checked ~ .page :is(.btn-min-300, .btn-min-400, .btn-min-500),
+  .cal-max-400:checked ~ .page :is(.btn-min-400, .btn-min-500),
+  .cal-max-500:checked ~ .page .btn-min-500
+) {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+
 .filter-pyrih:checked ~ .page .card:not(.card-pyrih),
 .filter-rulet:checked ~ .page .card:not(.card-rulet),
 .filter-syrnyky:checked ~ .page .card:not(.card-syrnyky),
 .filter-tistechko:checked ~ .page .card:not(.card-tistechko),
-.filter-tort:checked ~ .page .card:not(.card-tort) {
+.filter-tort:checked ~ .page .card:not(.card-tort),
+.cal-min-300:checked ~ .page .kcal-0-300,
+.cal-min-400:checked ~ .page :is(.kcal-0-300, .kcal-300-400),
+.cal-min-500:checked ~ .page :is(.kcal-0-300, .kcal-300-400, .kcal-400-500),
+.cal-max-300:checked ~ .page :is(.kcal-300-400, .kcal-400-500, .kcal-500-700),
+.cal-max-400:checked ~ .page :is(.kcal-400-500, .kcal-500-700),
+.cal-max-500:checked ~ .page .kcal-500-700 {
   display: none;
 }
 
-/* ---------- картки (мобільна версія: тільки фото) ---------- */
-
 .cards {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  align-content: start;
   gap: 16px;
+  counter-reset: found;
+}
+
+.cards::after {
+  content: "Знайдено: " counter(found);
+  order: -1;
+  grid-column: 1 / -1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mut);
 }
 
 .card {
-  margin: 0;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  counter-increment: found;
+  transition: 0.25s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -18px #2f211c59;
 }
 
 .card-photo {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4/3;
   object-fit: cover;
-  border-radius: 8px;
+  transition: 0.5s;
 }
 
-.card-title,
+.card:hover .card-photo {
+  transform: scale(1.06);
+}
+
 .card-calories {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 10px;
+  font-size: 13px;
+  background: #ffffffe0;
+  border-radius: 99px;
+}
+
+.card-calories b,
+.card-type {
+  color: var(--acc);
+}
+
+.card-body {
+  position: relative;
+  padding: 12px 16px 16px;
+  background: #fff;
+}
+
+.card-type {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.card-title {
+  font: 600 21px/1.2 var(--serif);
+}
+
+.card-note {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.cards-empty {
   display: none;
-}
-
-/* ---------- футер (мобільна версія: все в стовпчик) ---------- */
-
-.footer {
-  display: flex;
+  grid-column: 1 / -1;
   flex-direction: column;
-  font-size: 18px;
-  line-height: 1.3;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 16px;
+  text-align: center;
+  border: 2px dashed var(--line);
+  border-radius: var(--r);
 }
 
+.cards-empty-icon {
+  font-size: 44px;
+}
+
+.cards-empty-title {
+  font: 600 22px var(--serif);
+}
+
+.cards-empty-text {
+  color: var(--mut);
+}
+
+.btn-empty-reset {
+  margin-top: 12px;
+  padding: 10px 20px;
+  color: #fff;
+  background: var(--ink);
+}
+
+.filter-rulet:checked
+  ~ .cal-min-0:checked
+  ~ .cal-max-300:checked
+  ~ .page
+  .cards-empty,
+.filter-syrnyky:checked
+  ~ .cal-min-0:checked
+  ~ .cal-max-300:checked
+  ~ .page
+  .cards-empty,
+.filter-tistechko:checked
+  ~ .cal-min-0:checked
+  ~ .cal-max-300:checked
+  ~ .page
+  .cards-empty,
+.filter-syrnyky:checked
+  ~ .cal-min-0:checked
+  ~ .cal-max-400:checked
+  ~ .page
+  .cards-empty,
+.cal-min-300:checked ~ .cal-max-300:checked ~ .page .cards-empty,
+.filter-pyrih:checked
+  ~ .cal-min-300:checked
+  ~ .cal-max-400:checked
+  ~ .page
+  .cards-empty,
+.filter-syrnyky:checked
+  ~ .cal-min-300:checked
+  ~ .cal-max-400:checked
+  ~ .page
+  .cards-empty,
+.filter-tort:checked
+  ~ .cal-min-300:checked
+  ~ .cal-max-400:checked
+  ~ .page
+  .cards-empty,
+.filter-pyrih:checked
+  ~ .cal-min-300:checked
+  ~ .cal-max-500:checked
+  ~ .page
+  .cards-empty,
+.filter-tort:checked
+  ~ .cal-min-300:checked
+  ~ .cal-max-500:checked
+  ~ .page
+  .cards-empty,
+.filter-pyrih:checked
+  ~ .cal-min-300:checked
+  ~ .cal-max-700:checked
+  ~ .page
+  .cards-empty,
+.cal-min-400:checked ~ .cal-max-300:checked ~ .page .cards-empty,
+.cal-min-400:checked ~ .cal-max-400:checked ~ .page .cards-empty,
+.filter-pyrih:checked
+  ~ .cal-min-400:checked
+  ~ .cal-max-500:checked
+  ~ .page
+  .cards-empty,
+.filter-rulet:checked
+  ~ .cal-min-400:checked
+  ~ .cal-max-500:checked
+  ~ .page
+  .cards-empty,
+.filter-tort:checked
+  ~ .cal-min-400:checked
+  ~ .cal-max-500:checked
+  ~ .page
+  .cards-empty,
+.filter-pyrih:checked
+  ~ .cal-min-400:checked
+  ~ .cal-max-700:checked
+  ~ .page
+  .cards-empty,
+.filter-rulet:checked
+  ~ .cal-min-400:checked
+  ~ .cal-max-700:checked
+  ~ .page
+  .cards-empty,
+.cal-min-500:checked ~ .cal-max-300:checked ~ .page .cards-empty,
+.cal-min-500:checked ~ .cal-max-400:checked ~ .page .cards-empty,
+.cal-min-500:checked ~ .cal-max-500:checked ~ .page .cards-empty,
+.filter-pyrih:checked
+  ~ .cal-min-500:checked
+  ~ .cal-max-700:checked
+  ~ .page
+  .cards-empty,
+.filter-rulet:checked
+  ~ .cal-min-500:checked
+  ~ .cal-max-700:checked
+  ~ .page
+  .cards-empty,
+.filter-syrnyky:checked
+  ~ .cal-min-500:checked
+  ~ .cal-max-700:checked
+  ~ .page
+  .cards-empty,
+.filter-tistechko:checked
+  ~ .cal-min-500:checked
+  ~ .cal-max-700:checked
+  ~ .page
+  .cards-empty {
+  display: flex;
+}
+
+.footer,
 .contacts {
   display: flex;
-  flex-direction: column;
-  margin: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--mut);
+}
+
+.footer {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 
 .contacts-mail {
-  color: #2a6496;
+  padding: 5px 12px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+
+.contacts-mail:hover {
+  color: var(--acc);
+  border-color: var(--acc);
 }
 
 .mail-icon {
-  margin-right: 2px;
-  color: #1e2b3c;
+  margin-right: 6px;
+  color: var(--acc);
 }
-
-.copyright {
-  margin: 0;
-}
-
-/* =========================================================
-   ПЛАНШЕТ: від 730px до 1200px
-   ========================================================= */
 
 @media (min-width: 730px) {
-  .logo {
-    font-size: 64px;
+  .sidebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 28px;
   }
 
-  /* кнопки в 3 колонки, 2 рядки */
-  .filters {
-    grid-template-rows: none;
-    grid-template-columns: repeat(3, 1fr);
-    grid-auto-flow: row;
-    gap: 18px 20px;
-  }
-
-  .filter-btn {
-    font-size: 20px;
-  }
-
-  .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px 20px;
-  }
-
-  /* картка: фото + підпис "Вид: Назва" */
-  .card {
-    display: flex;
-    flex-direction: column;
-    padding: 16px 16px 12px;
-    background-color: #f5f6f8;
-    border: 1px solid #dde1e5;
-    border-radius: 4px;
-    transition: box-shadow 0.2s;
-  }
-
-  .card:hover {
-    box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.3);
-  }
-
-  .card-photo {
-    aspect-ratio: 4 / 3;
-    border-radius: 0;
-  }
-
-  .card-title {
-    display: block;
-    margin: 14px 0 0;
-    font-size: 20px;
-    font-weight: normal;
-  }
-
-  /* футер: контакти зліва, копірайт справа */
-  .footer {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 17px;
+  .panel-head {
+    grid-column: 1 / -1;
   }
 }
 
-/* =========================================================
-   ДЕСКТОП: від 1200px
-   ========================================================= */
-
-@media (min-width: 1200px) {
-  /* картки зліва, бічна панель з фільтром справа */
+@media (min-width: 1100px) {
   .page {
-    grid-template-columns: minmax(0, 1fr) 290px;
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
-      "header  header"
-      "cards   sidebar"
-      "footer  footer";
-    gap: 24px 24px;
+      "sidebar header"
+      "sidebar cards"
+      "sidebar footer";
+    gap: 16px 20px;
+    padding: 0 20px 0 0;
   }
 
-  .logo {
-    font-size: 52px;
+  .header {
+    padding-top: 16px;
+  }
+
+  .footer {
+    padding-bottom: 14px;
   }
 
   .sidebar {
-    padding: 14px 34px 24px;
-    background-color: #f5f6f8;
-    border: 1px solid #dde1e5;
-    border-radius: 4px;
-  }
-
-  /* макет повзунка калорій (не робочий) */
-  .calories {
-    display: block;
-    text-align: center;
-  }
-
-  .calories-title {
-    margin: 0 0 30px;
-    font-size: 17px;
-  }
-
-  .range {
-    position: relative;
-    height: 14px;
-    margin: 0 -4px;
-  }
-
-  .range-line {
-    position: absolute;
-    top: 6px;
-    right: 0;
-    left: 0;
-    height: 1px;
-    background-color: #8a98a8;
-  }
-
-  .range-line::before {
-    position: absolute;
-    top: -1px;
-    left: 15%;
-    width: 37%;
-    height: 3px;
-    content: "";
-    background-color: #1e2b3c;
-  }
-
-  .range-thumb {
-    position: absolute;
+    display: flex;
+    position: sticky;
     top: 0;
-    width: 14px;
-    height: 14px;
-    background-color: #1e2b3c;
-    border-radius: 50%;
+    height: 100vh;
+    overflow: auto;
+    border-width: 0 1px 0 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
-  .range-thumb-min {
-    left: calc(15% - 7px);
-  }
-
-  .range-thumb-max {
-    left: calc(52% - 7px);
-  }
-
-  .calories-value {
-    margin: 30px 0 40px;
-    font-size: 17px;
-  }
-
-  /* кнопки в один стовпчик */
   .filters {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-
-  .filter-btn {
-    padding: 10px;
-    font-size: 18px;
-  }
-
-  .cards {
-    align-content: start;
-    gap: 16px 16px;
-  }
-
-  /* картка: фото зліва, назва справа, під лінією - калорії.
-     Висота верхнього рядка однакова, тому лінія у всіх карток на одному рівні */
-  .card {
-    display: grid;
-    grid-template-columns: 204px minmax(0, 1fr);
-    grid-template-rows: 172px auto;
-    grid-template-areas:
-      "photo title"
-      "kcal  kcal";
-    padding: 0;
-  }
-
-  .card-photo {
-    grid-area: photo;
-    align-self: start;
-    width: 180px;
-    margin: 12px 12px 0;
-    aspect-ratio: auto;
-    object-fit: contain;
-    object-position: top;
-  }
-
-  .card-title {
-    grid-area: title;
-    margin: 6px 10px 0 0;
-    font-size: 17px;
-    line-height: 1.35;
-  }
-
-  .card-title b {
-    display: block;
-  }
-
-  .card-calories {
-    display: block;
-    grid-area: kcal;
-    margin: 0;
-    padding: 16px 12px 40px;
-    font-size: 17px;
-    border-top: 1px solid #dde1e5;
-  }
-
-  /* футер в один рядок, без іконки конверта */
-  .contacts {
-    flex-direction: row;
+    flex-direction: column;
     gap: 6px;
   }
 
-  .mail-icon {
-    display: none;
+  .filter-btn {
+    border-radius: 10px;
   }
 }
